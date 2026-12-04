@@ -10,7 +10,7 @@ name: nohonu
 
 services:
   web:
-    image: ghcr.io/petermichon/nohonu-web:${NOHONU_TAG:-latest}
+    image: ghcr.io/pxmr/nohonu-web:${NOHONU_TAG:-latest}
     networks:
       edge:
         aliases:
@@ -27,7 +27,7 @@ services:
     restart: unless-stopped
 
   backend:
-    image: ghcr.io/petermichon/nohonu-backend:${NOHONU_TAG:-latest}
+    image: ghcr.io/pxmr/nohonu-backend:${NOHONU_TAG:-latest}
     environment:
       PORT: "8080"
       SITES_DIR: /data/sites

@@ -1,15 +1,15 @@
 # Nohonu
 
-![TypeScript](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpetermichon%2Fnohonu%2Fmain%2Ffrontend%2Fpackage-lock.json&query=packages%5Bnode_modules%2Ftypescript%5D.version&label=TypeScript&color=3178C6)
-![React](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpetermichon%2Fnohonu%2Fmain%2Ffrontend%2Fpackage-lock.json&query=packages%5Bnode_modules%2Freact%5D.version&label=React&color=61DAFB&logo=react&logoColor=white)
-![Vite](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpetermichon%2Fnohonu%2Fmain%2Ffrontend%2Fpackage-lock.json&query=packages%5Bnode_modules%2Fvite%5D.version&label=Vite&color=646CFF&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpetermichon%2Fnohonu%2Fmain%2Ffrontend%2Fpackage-lock.json&query=packages%5Bnode_modules%2Ftailwindcss%5D.version&label=Tailwind%20CSS&color=06B6D4&logo=tailwindcss&logoColor=white)
+![TypeScript](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpxmr%2Fnohonu%2Fmain%2Ffrontend%2Fpackage-lock.json&query=packages%5Bnode_modules%2Ftypescript%5D.version&label=TypeScript&color=3178C6)
+![React](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpxmr%2Fnohonu%2Fmain%2Ffrontend%2Fpackage-lock.json&query=packages%5Bnode_modules%2Freact%5D.version&label=React&color=61DAFB&logo=react&logoColor=white)
+![Vite](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpxmr%2Fnohonu%2Fmain%2Ffrontend%2Fpackage-lock.json&query=packages%5Bnode_modules%2Fvite%5D.version&label=Vite&color=646CFF&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpxmr%2Fnohonu%2Fmain%2Ffrontend%2Fpackage-lock.json&query=packages%5Bnode_modules%2Ftailwindcss%5D.version&label=Tailwind%20CSS&color=06B6D4&logo=tailwindcss&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-24-5FA04E?logo=nodedotjs&logoColor=white)
-![Express](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpetermichon%2Fnohonu%2Fmain%2Fbackend%2Fpackage-lock.json&query=packages%5Bnode_modules%2Fexpress%5D.version&label=Express&color=000000&logo=express)
-![Prisma](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpetermichon%2Fnohonu%2Fmain%2Fbackend%2Fpackage-lock.json&query=packages%5Bnode_modules%2Fprisma%5D.version&label=Prisma&color=2D3748&logo=prisma)
-![libSQL](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpetermichon%2Fnohonu%2Fmain%2Fbackend%2Fpackage-lock.json&query=packages%5Bnode_modules%2F%40libsql%2Fclient%5D.version&label=libSQL&color=003B57&logo=sqlite&logoColor=white)
+![Express](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpxmr%2Fnohonu%2Fmain%2Fbackend%2Fpackage-lock.json&query=packages%5Bnode_modules%2Fexpress%5D.version&label=Express&color=000000&logo=express)
+![Prisma](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpxmr%2Fnohonu%2Fmain%2Fbackend%2Fpackage-lock.json&query=packages%5Bnode_modules%2Fprisma%5D.version&label=Prisma&color=2D3748&logo=prisma)
+![libSQL](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpxmr%2Fnohonu%2Fmain%2Fbackend%2Fpackage-lock.json&query=packages%5Bnode_modules%2F%40libsql%2Fclient%5D.version&label=libSQL&color=003B57&logo=sqlite&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
-![CI](https://img.shields.io/github/actions/workflow/status/petermichon/nohonu/check.yml?label=CI&logo=githubactions&logoColor=white)
+![CI](https://img.shields.io/github/actions/workflow/status/pxmr/nohonu/check.yml?label=CI&logo=githubactions&logoColor=white)
 ![License](https://img.shields.io/badge/License-AGPL--3.0-red)
 ![Website](https://img.shields.io/website?url=https%3A%2F%2Fnohonu.com%2F&label=nohonu.com&up_message=online&down_message=offline)
 
