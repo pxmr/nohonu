@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { REPO_URL } from '../lib/repo';
 
 function GitHubIcon({ className }: { className?: string }) {
   return (
@@ -41,7 +42,7 @@ export function Footer() {
   const projectLinks: FooterLink[] = [{ label: 'Docs', href: '/docs' }];
 
   const communityLinks: FooterLink[] = [
-    { label: 'GitHub', href: 'https://github.com/petermichon/nohonu', external: true, icon: GitHubIcon },
+    { label: 'GitHub', href: REPO_URL, external: true, icon: GitHubIcon },
     {
       label: 'Open Collective',
       href: 'https://opencollective.com/nohonu',

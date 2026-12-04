@@ -2,6 +2,10 @@
   "name": "nohonu",
   "private": true,
   "version": "0.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/petermichon/nohonu.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
