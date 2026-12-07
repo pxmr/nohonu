@@ -4,8 +4,8 @@
 # to these services; which tenant a name belongs to is decided by the backend
 # from the Host header. Nothing here publishes ports.
 #
-#   docker compose -f deploy/compose.yaml --profile deploy pull
-#   docker compose -f deploy/compose.yaml --profile deploy up -d
+#   docker compose -f deploy/compose.yaml pull
+#   docker compose -f deploy/compose.yaml up -d
 name: nohonu
 
 services:
@@ -21,9 +21,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
-    labels:
-      - "freshdock.enable=true"
-      - "freshdock.mode=live"
     restart: unless-stopped
 
   backend:
@@ -48,19 +45,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
-    labels:
-      - "freshdock.enable=true"
-      - "freshdock.mode=live"
-    restart: unless-stopped
-
-  freshdock:
-    image: ghcr.io/turbootzz/freshdock:latest
-    profiles: ["deploy"]
-    command: ["run"]
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    labels:
-      - "freshdock.mode=off"
     restart: unless-stopped
 
 networks:
