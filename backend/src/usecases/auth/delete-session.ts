@@ -1,12 +1,11 @@
+import { requireSession } from '../../core/auth/require-session.ts';
 import { session } from '../../db/session.ts';
 
 import type { Result } from '../../shared/errors.ts';
 
 export async function deleteSession(currentSessionId: string, sessionToDeleteId: string): Promise<Result<void>> {
-  const currentSession = await session.findUnique({ where: { id: currentSessionId } });
-  if (!currentSession) {
-    return { ok: false, code: 'unauthorized', message: 'Invalid session' };
-  }
+  const auth = await requireSession(currentSessionId);
+  if (!auth.ok) return auth;
 
   if (sessionToDeleteId === currentSessionId) {
     return { ok: false, code: 'invalid', message: 'Cannot delete current session, use logout instead' };
@@ -17,7 +16,7 @@ export async function deleteSession(currentSessionId: string, sessionToDeleteId:
     return { ok: false, code: 'not_found', message: 'Session not found' };
   }
 
-  if (targetSession.username !== currentSession.username) {
+  if (targetSession.username !== auth.value) {
     return { ok: false, code: 'forbidden', message: 'Cannot delete sessions from other users' };
   }
 

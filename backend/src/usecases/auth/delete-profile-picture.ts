@@ -1,5 +1,5 @@
 import { SITES_DIR } from '../../config.ts';
-import { session as sessionTable } from '../../db/session.ts';
+import { requireSession } from '../../core/auth/require-session.ts';
 import { user } from '../../db/user.ts';
 import { getProfilePicturePath } from '../../shared/paths.ts';
 
@@ -8,11 +8,11 @@ import * as fs from 'node:fs/promises';
 import type { ProfileResult } from '../../shared/profile-result.ts';
 
 export async function deleteProfilePicture(sessionId: string): Promise<ProfileResult> {
-  const session = await sessionTable.findUnique({ where: { id: sessionId } });
-  if (!session) {
-    return { success: false, error: 'Invalid session' };
+  const auth = await requireSession(sessionId);
+  if (!auth.ok) {
+    return { success: false, error: auth.message };
   }
-  const username = session.username;
+  const username = auth.value;
 
   try {
     const profilePicturePath = getProfilePicturePath(SITES_DIR, username);

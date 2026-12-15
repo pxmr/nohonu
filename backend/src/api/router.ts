@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { rateLimit } from '../shared/rate-limit.ts';
 import * as health from './endpoints/health.ts';
 import { authRegister } from './endpoints/auth/auth-register.ts';
 import { authLogin } from './endpoints/auth/auth-login.ts';
@@ -58,8 +59,16 @@ router.get('/health', health.health);
 router.get('/check-custom-domain', checkCustomDomain);
 
 // Auth
-router.post('/auth/register', authRegister);
-router.post('/auth/login', authLogin);
+router.post(
+  '/auth/register',
+  rateLimit({ name: 'register-ip', windowMs: 60 * 60_000, max: 5 }),
+  authRegister,
+);
+router.post(
+  '/auth/login',
+  rateLimit({ name: 'login-ip', windowMs: 10 * 60_000, max: 20 }),
+  authLogin,
+);
 router.get('/check-domain', checkDomain);
 router.get('/check-subdomain', checkSubdomain);
 router.get('/explore/sites', listExploreSites);
@@ -72,10 +81,22 @@ router.get('/users/:username', getUserByUsernameEndpoint);
 // Auth
 router.get('/auth/me', authMe);
 router.post('/auth/logout', authLogout);
-router.delete('/auth/account', authDeleteAccount);
+router.delete(
+  '/auth/account',
+  rateLimit({ name: 'delete-account', windowMs: 15 * 60_000, max: 5 }),
+  authDeleteAccount,
+);
 router.patch('/auth/displayname', authDisplayName);
-router.patch('/auth/password', authChangePassword);
-router.post('/auth/profile-picture', uploadProfilePicture);
+router.patch(
+  '/auth/password',
+  rateLimit({ name: 'change-password', windowMs: 15 * 60_000, max: 10 }),
+  authChangePassword,
+);
+router.post(
+  '/auth/profile-picture',
+  rateLimit({ name: 'profile-picture', windowMs: 60 * 60_000, max: 20 }),
+  uploadProfilePicture,
+);
 router.delete('/auth/profile-picture/delete', deleteProfilePicture);
 router.get('/auth/sessions', getSessions);
 router.delete('/auth/sessions/delete', deleteSession);

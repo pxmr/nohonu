@@ -26,10 +26,44 @@ scheduleUptimeChecks();
 
 const app = express();
 app.disable('x-powered-by');
+// Live deployment sits behind exactly one proxy (Caddy); trust its
+// X-Forwarded-For so rate limits key by the real client IP.
+app.set('trust proxy', 1);
 app.use(cors());
-app.use(express.raw({ type: '*/*', limit: '50mb' }));
+
+const rawSmall = express.raw({ type: '*/*', limit: '256kb' });
+const rawImage = express.raw({ type: '*/*', limit: '6mb' });
+const rawZip = express.raw({ type: '*/*', limit: '50mb' });
+app.use((req, res, next) => {
+  const path = req.path;
+  if (req.method === 'POST' && /^\/users\/[^/]+\/sites\/[^/]+(?:\/versions)?\/?$/.test(path)) {
+    rawZip(req, res, next);
+    return;
+  }
+  if (
+    req.method === 'POST' &&
+    (path === '/auth/profile-picture' || /^\/users\/[^/]+\/sites\/[^/]+\/cover\/?$/.test(path))
+  ) {
+    rawImage(req, res, next);
+    return;
+  }
+  rawSmall(req, res, next);
+});
 
 app.use(router);
+
+app.use((err: Error & { status?: number; type?: string }, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
+  if (err.type === 'entity.too.large' || err.status === 413) {
+    res.status(413).json({ error: 'Payload too large' });
+    return;
+  }
+  console.error(err);
+  res.status(500).json({ error: 'Internal server error' });
+});
 
 const port = parseInt(process.env['PORT'] ?? '8080');
 const server = app.listen(port, () => {

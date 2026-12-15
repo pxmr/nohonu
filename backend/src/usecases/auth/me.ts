@@ -1,3 +1,4 @@
+import { requireSession } from '../../core/auth/require-session.ts';
 import { session as sessionTable } from '../../db/session.ts';
 import { user as userTable } from '../../db/user.ts';
 import { toAuthUser } from '../../shared/auth-user.ts';
@@ -5,6 +6,10 @@ import { toAuthUser } from '../../shared/auth-user.ts';
 import type { MeResult } from '../../shared/me-result.ts';
 
 export async function me(sessionId: string): Promise<MeResult> {
+  const auth = await requireSession(sessionId);
+  if (!auth.ok) {
+    return { error: auth.message };
+  }
   const session = await sessionTable.findUnique({ where: { id: sessionId } });
 
   if (!session) {

@@ -1,5 +1,5 @@
 import { SITES_DIR } from '../../config.ts';
-import { session as sessionTable } from '../../db/session.ts';
+import { requireSession } from '../../core/auth/require-session.ts';
 import { user } from '../../db/user.ts';
 import { getProfilePicturePath } from '../../shared/paths.ts';
 
@@ -12,11 +12,11 @@ export async function uploadProfilePicture(
   contentType: string,
   data: ArrayBuffer,
 ): Promise<ProfileResult> {
-  const session = await sessionTable.findUnique({ where: { id: sessionId } });
-  if (!session) {
-    return { success: false, error: 'Invalid session' };
+  const auth = await requireSession(sessionId);
+  if (!auth.ok) {
+    return { success: false, error: auth.message };
   }
-  const username = session.username;
+  const username = auth.value;
 
   if (!contentType.startsWith('image/')) {
     return { success: false, error: 'Invalid content type, must be an image' };
