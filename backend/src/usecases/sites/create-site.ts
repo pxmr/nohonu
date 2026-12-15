@@ -33,6 +33,15 @@ export async function createSite(
     return { ok: false, code: 'already_exists', message: 'Site already exists for this user' };
   }
 
+  if (subdomain !== undefined && !isValidSiteId(subdomain)) {
+    return { ok: false, code: 'invalid', message: 'Invalid subdomain' };
+  }
+  const chosenSubdomain = subdomain ?? `${user}-${siteId}`;
+  const subdomainTaken = await site.findFirst({ where: { subdomain: chosenSubdomain }, select: { id: true } });
+  if (subdomainTaken) {
+    return { ok: false, code: 'already_exists', message: 'Subdomain already exists' };
+  }
+
   // siteId is the user-chosen name; subdomain defaults to {user}-{siteId}
   const data = { ...DEFAULT_DATA };
   data.siteId = siteId;
@@ -42,7 +51,7 @@ export async function createSite(
   data.versions[String(index)] = { source: { type: 'upload' }, createdAt: Date.now() };
   data.currentIndex = index;
   data.lastDeployedAt = Date.now();
-  data.subdomain = subdomain || `${user}-${siteId}`;
+  data.subdomain = chosenSubdomain;
   data.displayName = siteId;
 
   await fs.mkdir(siteDir(user, siteId), { recursive: true });

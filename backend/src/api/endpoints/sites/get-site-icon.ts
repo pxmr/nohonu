@@ -11,6 +11,13 @@ export async function getSiteIcon(req: ExpressReq, res: ExpressRes): Promise<voi
   }
 
   res.set('Content-Type', result.contentType);
+  res.set('X-Content-Type-Options', 'nosniff');
+  if (result.contentType === 'image/svg+xml') {
+    // User-controlled SVG is served on the platform origin; sandbox it so
+    // navigating directly to the icon cannot run scripts or read storage.
+    res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+    res.set('Content-Disposition', 'inline');
+  }
   res.set('Cache-Control', 'public, max-age=300');
   res.send(Buffer.from(result.data.buffer));
 }

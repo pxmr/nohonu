@@ -38,7 +38,7 @@ model Site {
   enabled     Boolean @default(true)
   account     String?
   displayName String?
-  subdomain   String?
+  subdomain   String? @unique
   coverImage  String?
   lastDeployedAt Int?
   starCount   Int     @default(0)
@@ -78,7 +78,7 @@ model Version {
 
 model CustomDomain {
   id        Int     @id @default(autoincrement())
-  domain    String
+  domain    String  @unique
   verified  Boolean @default(false)
 
   siteId     String

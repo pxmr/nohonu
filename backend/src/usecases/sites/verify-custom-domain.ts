@@ -20,6 +20,7 @@ export async function verifyCustomDomain(
   const auth = await requireSession(sessionId);
   if (!auth.ok) return auth;
   const user = auth.value;
+  const domain = customDomain.trim().toLowerCase();
   const data = await readSiteMetadata(user, siteId);
   if (!data) {
     return { ok: false, code: 'not_found', message: 'Site not found' };
@@ -29,14 +30,15 @@ export async function verifyCustomDomain(
     return { ok: false, code: 'not_found', message: 'Custom domain not found' };
   }
 
-  const entry = data.customDomains.find((e) => e.domain === customDomain);
+  const entry = data.customDomains.find((e) => e.domain.trim().toLowerCase() === domain);
   if (!entry) {
     return { ok: false, code: 'not_found', message: 'Custom domain not found' };
   }
 
   const expectedToken = await generateVerificationToken(user, siteId);
-  const records = await resolveTxtRecords(`_nohonu.${customDomain}`);
+  const records = await resolveTxtRecords(`_nohonu.${domain}`);
   const isVerified = records.includes(expectedToken);
+  entry.domain = domain;
   entry.verified = isVerified;
 
   const siteRowId = await upsertSite(user, siteId, data);

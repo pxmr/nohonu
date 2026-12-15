@@ -10,5 +10,9 @@ export async function serveStatic(req: ExpressReq, res: ExpressRes): Promise<voi
   }
 
   res.set('Content-Type', result.contentType);
+  res.set('X-Content-Type-Options', 'nosniff');
+  if (result.contentType === 'image/svg+xml') {
+    res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+  }
   res.send(Buffer.from(result.data));
 }

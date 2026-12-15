@@ -2,6 +2,7 @@ import { readSiteMetadata } from '../../core/sites/read-site-metadata.ts';
 import { session } from '../../db/session.ts';
 import { VALID_SITE_ID } from '../../shared/paths.ts';
 import { site } from '../../db/site.ts';
+import { siteWhere } from '../../shared/site-where.ts';
 import { upsertSite } from '../../core/sites/upsert-site.ts';
 import { requireSession } from '../../core/auth/require-session.ts';
 
@@ -24,6 +25,11 @@ export async function updateSiteMeta(
   if (updates.subdomain !== undefined) {
     if (!VALID_SITE_ID.test(updates.subdomain)) {
       return { ok: false, code: 'invalid', message: 'Invalid subdomain' };
+    }
+    const current = await site.findUnique({ where: siteWhere(user, siteId), select: { id: true } });
+    const taken = await site.findFirst({ where: { subdomain: updates.subdomain }, select: { id: true } });
+    if (taken && taken.id !== current?.id) {
+      return { ok: false, code: 'already_exists', message: 'Subdomain already exists' };
     }
     data.subdomain = updates.subdomain;
   }

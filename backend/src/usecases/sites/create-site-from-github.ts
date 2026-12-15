@@ -34,6 +34,15 @@ export async function createSiteFromGithub(
     return { ok: false, code: 'already_exists', message: 'Domain already exists for this user' };
   }
 
+  if (subdomain !== undefined && !isValidSiteId(subdomain)) {
+    return { ok: false, code: 'invalid', message: 'Invalid subdomain' };
+  }
+  const chosenSubdomain = subdomain ?? `${user}-${siteId}`;
+  const subdomainTaken = await site.findFirst({ where: { subdomain: chosenSubdomain }, select: { id: true } });
+  if (subdomainTaken) {
+    return { ok: false, code: 'already_exists', message: 'Subdomain already exists' };
+  }
+
   const githubUrl = `https://github.com/${repo}/archive/refs/heads/${ref}.zip`;
 
   let zipData: Uint8Array;
@@ -70,7 +79,7 @@ export async function createSiteFromGithub(
   data.versions[String(index)] = { source: { type: 'github', repo, branch: ref }, createdAt: Date.now() };
   data.currentIndex = index;
   data.lastDeployedAt = Date.now();
-  data.subdomain = subdomain || `${user}-${siteId}`;
+  data.subdomain = chosenSubdomain;
   data.displayName = siteId;
 
   await fs.mkdir(siteDir(user, siteId), { recursive: true });

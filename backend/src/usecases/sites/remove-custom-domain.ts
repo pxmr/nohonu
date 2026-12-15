@@ -17,6 +17,7 @@ export async function removeCustomDomain(
   const auth = await requireSession(sessionId);
   if (!auth.ok) return auth;
   const user = auth.value;
+  const domain = customDomain.trim().toLowerCase();
   const data = await readSiteMetadata(user, siteId);
   if (!data) {
     return { ok: false, code: 'not_found', message: 'Site not found' };
@@ -26,9 +27,7 @@ export async function removeCustomDomain(
     return { ok: false, code: 'not_found', message: 'Custom domain not found' };
   }
 
-  const filtered = data.customDomains.filter((entry) => {
-    return entry.domain !== customDomain;
-  });
+  const filtered = data.customDomains.filter((entry) => entry.domain.trim().toLowerCase() !== domain);
   if (filtered.length === data.customDomains.length) {
     return { ok: false, code: 'not_found', message: 'Custom domain not found' };
   }

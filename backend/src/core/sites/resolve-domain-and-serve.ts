@@ -1,6 +1,5 @@
 import { customDomain } from '../../db/custom-domain.ts';
 import { site } from '../../db/site.ts';
-import { user } from '../../db/user.ts';
 import { VALID_SITE_ID } from '../../shared/paths.ts';
 import { requestFilePath } from '../../shared/request-file-path.ts';
 import { SITE_INCLUDE } from '../../shared/site-include.ts';
@@ -15,9 +14,10 @@ export async function resolveDomainAndServe(
 ): Promise<{ user: string; siteId: string; filePath: string } | null> {
   console.assert(typeof host === 'string' && host.length > 0, 'host must be a non-empty string');
   console.assert(typeof path === 'string', 'path must be a string');
+  const hostname = host.split(':')[0]?.toLowerCase() ?? '';
 
   // Check custom domain registry first
-  const customDomainRecord = await customDomain.findFirst({ where: { domain: host, verified: true }, select: { siteId: true } });
+  const customDomainRecord = await customDomain.findFirst({ where: { domain: hostname, verified: true }, select: { siteId: true } });
   const mappedSite = customDomainRecord
     ? await site.findUnique({ where: { id: customDomainRecord.siteId }, select: { siteId: true, userUsername: true } })
     : null;
@@ -25,20 +25,13 @@ export async function resolveDomainAndServe(
     return { user: mappedSite.userUsername, siteId: mappedSite.siteId, filePath: requestFilePath(path) };
   }
 
-  // Check for subdomain-based routing
-  const subdomain = subdomainOf(host);
+  // Check for subdomain-based routing (subdomain is globally unique).
+  const subdomain = subdomainOf(hostname);
   if (subdomain) {
-    // Find which site has this subdomain in its metadata
-    const users = (await user.findMany({ select: { username: true } })).map((u) => u.username);
-    for (const siteUser of users) {
-      const siteIds = (await site.findMany({ where: { userUsername: siteUser }, select: { siteId: true } })).map((s) => s.siteId);
-      for (const siteId of siteIds) {
-        const record = await site.findUnique({ where: siteWhere(siteUser, siteId), include: SITE_INCLUDE });
-        const info = record ? toSiteData(record) : undefined;
-        if (info && info.subdomain === subdomain && info.currentIndex !== null) {
-          return { user: siteUser, siteId, filePath: requestFilePath(path) };
-        }
-      }
+    const record = await site.findFirst({ where: { subdomain }, include: SITE_INCLUDE });
+    const info = record ? toSiteData(record) : undefined;
+    if (record && info && info.currentIndex !== null) {
+      return { user: record.userUsername, siteId: record.siteId, filePath: requestFilePath(path) };
     }
   }
 

@@ -11,6 +11,7 @@ export async function getSiteCover(req: ExpressReq, res: ExpressRes): Promise<vo
   }
 
   res.set('Content-Type', 'image/jpeg');
+  res.set('X-Content-Type-Options', 'nosniff');
   res.set('Cache-Control', 'public, max-age=300');
   res.send(Buffer.from(result.buffer));
 }
