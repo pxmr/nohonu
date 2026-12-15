@@ -1,11 +1,13 @@
 import { readSiteMetadata } from '../../core/sites/read-site-metadata.ts';
 import { session } from '../../db/session.ts';
-import { versionPath } from '../../shared/paths.ts';
+import { versionPath, isValidSiteId } from '../../shared/paths.ts';
 import { fileExists } from '../../shared/node/file-exists.ts';
 import { site } from '../../db/site.ts';
 import { syncVersions } from '../../core/sites/sync-versions.ts';
 import { upsertSite } from '../../core/sites/upsert-site.ts';
 import { requireSession } from '../../core/auth/require-session.ts';
+
+import { invalidateExtractedSite } from '../../core/sites/invalidate-extracted-site.ts';
 
 import * as fs from 'node:fs/promises';
 
@@ -24,7 +26,7 @@ export async function deleteVersion(sessionId: string, siteId: string, index: nu
   const auth = await requireSession(sessionId);
   if (!auth.ok) return auth;
   const user = auth.value;
-  console.assert(typeof siteId === 'string' && siteId.length > 0, 'siteId must be a non-empty string');
+  if (!isValidSiteId(siteId)) return { ok: false, code: 'invalid', message: 'Invalid siteId' };
   console.assert(typeof index === 'number' && !isNaN(index) && index >= 0, 'index must be a valid number');
   const exists = await fileExists(versionPath(user, siteId, index));
   if (!exists) {
@@ -52,5 +54,6 @@ export async function deleteVersion(sessionId: string, siteId: string, index: nu
   if (siteRowId) {
     await syncVersions(siteRowId, data.versions);
   }
+  await invalidateExtractedSite(user, siteId);
   return { ok: true, value: undefined };
 }

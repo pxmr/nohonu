@@ -3,7 +3,7 @@ import { visitors } from '../../memory/visitors.ts';
 import { uptime } from '../../memory/uptime.ts';
 import { session } from '../../db/session.ts';
 import { site } from '../../db/site.ts';
-import { siteDir } from '../../shared/paths.ts';
+import { siteDir, isValidSiteId } from '../../shared/paths.ts';
 import { siteKey } from '../../shared/site-key.ts';
 import { requireSession } from '../../core/auth/require-session.ts';
 
@@ -19,6 +19,7 @@ export async function deleteSite(sessionId: string, siteId: string): Promise<Res
   const auth = await requireSession(sessionId);
   if (!auth.ok) return auth;
   const user = auth.value;
+  if (!isValidSiteId(siteId)) return { ok: false, code: 'invalid', message: 'Invalid siteId' };
   try {
     await fs.rm(siteDir(user, siteId), { recursive: true, force: true });
   } catch (error) {

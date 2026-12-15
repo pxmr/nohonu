@@ -1,4 +1,5 @@
 import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
 import { site } from '../../db/site.ts';
 import { isSafeRelativePath } from '../../shared/is-safe-relative-path.ts';
 import { getContentType } from '../../shared/mime.ts';
@@ -18,16 +19,22 @@ export async function serveSiteFile(
 ): Promise<{ data: Uint8Array; contentType: string } | null> {
   const record = await site.findUnique({ where: siteWhere(user, siteId), include: SITE_INCLUDE });
   const siteData = record ? toSiteData(record) : undefined;
-  if (!siteData) return null;
+  if (!siteData || !siteData.enabled || siteData.currentIndex === null) return null;
+
+  const root = path.resolve(extractedDir(user, siteId));
+  const withinRoot = (candidate: string): string | null => {
+    const resolved = path.resolve(candidate);
+    return resolved === root || resolved.startsWith(root + path.sep) ? resolved : null;
+  };
 
   const extractedReady = siteData.extracted
-    && await fileExists(extractedDir(user, siteId))
+    && await fileExists(root)
+    && withinRoot(extractedFilePath(user, siteId, 'index.html')) !== null
     && await fileExists(extractedFilePath(user, siteId, 'index.html'));
   if (!extractedReady) {
     if (siteData.extracted) {
       await site.updateMany({ where: { AND: { userUsername: user, siteId } }, data: { extracted: false } });
     }
-    if (!siteData.enabled || siteData.currentIndex === null) return null;
 
     try {
       const zipData = await fs.readFile(versionPath(user, siteId, siteData.currentIndex));
@@ -35,10 +42,11 @@ export async function serveSiteFile(
       const files = await readZip(zipData);
       const stripped = stripCommonRoot(files);
       if (stripped === null) return null;
-      await fs.mkdir(extractedDir(user, siteId), { recursive: true });
+      await fs.mkdir(root, { recursive: true });
       for (const [relativePath, data] of Object.entries(stripped)) {
         if (!isSafeRelativePath(relativePath)) continue;
-        const outPath = extractedFilePath(user, siteId, relativePath);
+        const outPath = withinRoot(extractedFilePath(user, siteId, relativePath));
+        if (!outPath) continue;
         const dir = outPath.substring(0, outPath.lastIndexOf('/'));
         await fs.mkdir(dir, { recursive: true });
         await fs.writeFile(outPath, data);
@@ -61,7 +69,8 @@ export async function serveSiteFile(
     }
   }
 
-  const fullPath = extractedFilePath(user, siteId, filePath);
+  const fullPath = filePath.includes('\0') ? null : withinRoot(extractedFilePath(user, siteId, filePath));
+  if (!fullPath) return null;
   let fileHandle: fs.FileHandle | undefined;
   try {
     fileHandle = await fs.open(fullPath);

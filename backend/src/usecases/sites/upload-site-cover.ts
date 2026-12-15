@@ -1,6 +1,6 @@
 import { readSiteMetadata } from '../../core/sites/read-site-metadata.ts';
 import { session } from '../../db/session.ts';
-import { coverImagePath } from '../../shared/paths.ts';
+import { coverImagePath, isValidSiteId } from '../../shared/paths.ts';
 import { site } from '../../db/site.ts';
 import { upsertSite } from '../../core/sites/upsert-site.ts';
 import { requireSession } from '../../core/auth/require-session.ts';
@@ -17,6 +17,7 @@ export async function uploadSiteCover(sessionId: string, siteId: string, imageDa
   const auth = await requireSession(sessionId);
   if (!auth.ok) return auth;
   const user = auth.value;
+  if (!isValidSiteId(siteId)) return { ok: false, code: 'invalid', message: 'Invalid siteId' };
   const data = await readSiteMetadata(user, siteId);
   if (!data) {
     return { ok: false, code: 'not_found', message: 'Site not found' };

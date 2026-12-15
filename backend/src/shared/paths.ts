@@ -37,7 +37,14 @@ export const MAX_ZIP_BYTES = 52_428_800; // 50 MB
 
 // Path helpers for user-based structure: /data/{user}/{siteId}/
 // Note: siteId is the stable identifier and directory name; domain is not identity
+export function isValidSiteId(siteId: unknown): siteId is string {
+  return typeof siteId === 'string' && VALID_SITE_ID.test(siteId);
+}
+
 export function siteDir(user: string, siteId: string): string {
+  // Defense in depth: never let a non-slug siteId become part of a filesystem
+  // path, even if a new caller forgets to validate it at the boundary.
+  if (!isValidSiteId(siteId)) throw new Error('Invalid siteId');
   return `${SITES_DIR}/${user}/${siteId}`;
 }
 

@@ -1,7 +1,7 @@
 import { readSiteMetadata } from '../../core/sites/read-site-metadata.ts';
 import { repoHistory } from '../../db/repo-history.ts';
 import { session } from '../../db/session.ts';
-import { versionsDir, versionPath, siteDir } from '../../shared/paths.ts';
+import { versionsDir, versionPath, siteDir, isValidSiteId } from '../../shared/paths.ts';
 import { DEFAULT_DATA } from '../../shared/site-data.ts';
 import { site } from '../../db/site.ts';
 import { syncVersions } from '../../core/sites/sync-versions.ts';
@@ -25,6 +25,7 @@ export async function createSite(
   const auth = await requireSession(sessionId);
   if (!auth.ok) return auth;
   const user = auth.value;
+  if (!isValidSiteId(siteId)) return { ok: false, code: 'invalid', message: 'Invalid siteId' };
 
   // Check if siteId already exists for this user
   const existingData = await readSiteMetadata(user, siteId);

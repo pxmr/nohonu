@@ -1,6 +1,6 @@
 import { readSiteMetadata } from '../../core/sites/read-site-metadata.ts';
 import { invalidateExtractedSite } from '../../core/sites/invalidate-extracted-site.ts';
-import { versionsDir, versionPath } from '../../shared/paths.ts';
+import { versionsDir, versionPath, isValidSiteId } from '../../shared/paths.ts';
 import { syncVersions } from '../../core/sites/sync-versions.ts';
 import { upsertSite } from '../../core/sites/upsert-site.ts';
 import { requireSession } from '../../core/auth/require-session.ts';
@@ -16,6 +16,7 @@ export async function uploadVersion(sessionId: string, siteId: string, zipData: 
   const auth = await requireSession(sessionId);
   if (!auth.ok) return auth;
   const user = auth.value;
+  if (!isValidSiteId(siteId)) return { ok: false, code: 'invalid', message: 'Invalid siteId' };
 
   // Check if siteId exists
   const existingData = await readSiteMetadata(user, siteId);

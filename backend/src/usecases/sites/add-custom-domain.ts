@@ -4,6 +4,7 @@ import { session } from '../../db/session.ts';
 import { site } from '../../db/site.ts';
 import { upsertSite } from '../../core/sites/upsert-site.ts';
 import { requireSession } from '../../core/auth/require-session.ts';
+import { isValidSiteId } from '../../shared/paths.ts';
 
 import type { Result } from '../../shared/errors.ts';
 
@@ -13,6 +14,7 @@ export async function addCustomDomain(sessionId: string, siteId: string, customD
   const auth = await requireSession(sessionId);
   if (!auth.ok) return auth;
   const user = auth.value;
+  if (!isValidSiteId(siteId)) return { ok: false, code: 'invalid', message: 'Invalid siteId' };
   const data = await readSiteMetadata(user, siteId);
   if (!data) {
     return { ok: false, code: 'not_found', message: 'Site not found' };

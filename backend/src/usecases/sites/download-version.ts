@@ -1,5 +1,5 @@
 import { session } from '../../db/session.ts';
-import { versionPath } from '../../shared/paths.ts';
+import { versionPath, isValidSiteId } from '../../shared/paths.ts';
 import { fileExists } from '../../shared/node/file-exists.ts';
 import { requireSession } from '../../core/auth/require-session.ts';
 
@@ -19,8 +19,8 @@ export async function downloadVersion(
   const auth = await requireSession(sessionId);
   if (!auth.ok) return auth;
   const user = auth.value;
-  console.assert(typeof siteId === 'string' && siteId.length > 0, 'siteId must be a non-empty string');
-  console.assert(typeof index === 'number' && !isNaN(index) && index >= 0, 'index must be a valid number');
+  if (!isValidSiteId(siteId)) return { ok: false, code: 'invalid', message: 'Invalid siteId' };
+  if (!Number.isInteger(index) || index < 0) return { ok: false, code: 'invalid', message: 'Invalid version index' };
   if (!(await fileExists(versionPath(user, siteId, index)))) return { ok: true, value: null };
   const data = await fs.readFile(versionPath(user, siteId, index));
   return { ok: true, value: { data, filename: `${siteId}-${index}.zip` } };
