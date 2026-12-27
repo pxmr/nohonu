@@ -9,7 +9,7 @@ export default function PrivacyPolicy() {
 
       <div>
         <h1 className="text-3xl font-semibold text-zinc-950 dark:text-zinc-100 mb-2">Privacy Policy</h1>
-        <p className="text-sm text-zinc-400 dark:text-zinc-500">Last updated: June 3, 2026</p>
+        <p className="text-sm text-zinc-400 dark:text-zinc-500">Last updated: December 27, 2026</p>
       </div>
 
       <div className="space-y-8 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
@@ -61,8 +61,8 @@ export default function PrivacyPolicy() {
           <h2 className="text-lg font-semibold text-zinc-950 dark:text-zinc-100 mb-3">4. Data Sharing</h2>
           <p>
             We do not sell your personal information. We may share data with third-party service providers who assist in
-            operating our platform (e.g., hosting, analytics), subject to confidentiality agreements. We may also
-            disclose information if required by law or to protect our rights.
+            operating our platform (e.g., hosting), subject to confidentiality agreements. We may also disclose
+            information if required by law or to protect our rights.
           </p>
         </section>
 
@@ -70,17 +70,35 @@ export default function PrivacyPolicy() {
           <h2 className="text-lg font-semibold text-zinc-950 dark:text-zinc-100 mb-3">5. Data Retention</h2>
           <p>
             We retain your personal information for as long as your account is active or as needed to provide our
-            services. You may request deletion of your account and associated data at any time.
+            services. You may request deletion of your account and associated data at any time. Analytics events are
+            kept for up to 12 months.
           </p>
         </section>
 
         <section id="cookies">
           <h2 className="text-lg font-semibold text-zinc-950 dark:text-zinc-100 mb-3">
-            6. Cookies &amp; Local Storage
+            6. Cookies, Local Storage &amp; Analytics
           </h2>
-          <p>
+          <p className="mb-3">
             We do not use cookies. We store your preferences (such as theme and connection settings) locally in your
             browser. This data is not sent to our servers and is used solely to improve your experience.
+          </p>
+          <p>
+            The Nohonu website uses a self-hosted Umami instance at{' '}
+            <a
+              href="https://stats.unrom.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-zinc-950 dark:text-zinc-100 underline underline-offset-2 hover:text-zinc-700 dark:hover:text-zinc-300"
+            >
+              stats.unrom.com
+            </a>{' '}
+            to measure aggregate audience size and see which pages are used. It records the page URL, referrer, page
+            title, screen size, language, browser, operating system, device type, and country. Umami is cookieless and
+            stores nothing on your device; it derives an identity server-side from a salted hash of your IP address and
+            user agent. The IP address is used to derive the country and is not stored in the analytics database. Query
+            strings are excluded and the Do Not Track browser signal is honored. Purpose: audience measurement. Legal
+            basis: legitimate interest. Retention: up to 12 months.
           </p>
         </section>
 
