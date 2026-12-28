@@ -1,0 +1,28 @@
+services:
+  web:
+    networks: !override
+      default:
+        aliases:
+          - nohonu-web
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - SETUID
+      - SETGID
+      - CHOWN
+      - DAC_OVERRIDE
+    security_opt:
+      - no-new-privileges:true
+  backend:
+    networks: !override
+      default:
+        aliases:
+          - nohonu-backend
+    user: node
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+  freshdock:
+    profiles: !override ["disabled"]
