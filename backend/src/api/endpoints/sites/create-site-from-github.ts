@@ -7,7 +7,7 @@ import { extractCreateGithubParams } from '../../../shared/express/extract-creat
 export async function createSiteFromGithub(req: ExpressReq, res: ExpressRes): Promise<void> {
   const params = await extractCreateGithubParams(req);
   if (!params) {
-    json(res, { error: 'Invalid repo format. Use owner/repo' }, 400);
+    json(res, { error: 'Invalid repo or branch. Use owner/repo and a valid branch' }, 400);
     return;
   }
 
