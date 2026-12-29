@@ -1,7 +1,9 @@
 import { readSiteMetadata } from '../../core/sites/read-site-metadata.ts';
 import { invalidateExtractedSite } from '../../core/sites/invalidate-extracted-site.ts';
 import { repoHistory as repoHistoryTable } from '../../db/repo-history.ts';
-import { versionsDir, versionPath, MAX_ZIP_BYTES, isValidSiteId } from '../../shared/paths.ts';
+import { versionsDir, versionPath, isValidSiteId } from '../../shared/paths.ts';
+import { fetchGithubArchiveZip } from '../../shared/github-archive.ts';
+import { validateRef } from '../../shared/validate-ref.ts';
 import { syncVersions } from '../../core/sites/sync-versions.ts';
 import { upsertSite } from '../../core/sites/upsert-site.ts';
 import { requireSession } from '../../core/auth/require-session.ts';
@@ -24,6 +26,7 @@ export async function uploadVersionFromGithub(
   if (!auth.ok) return auth;
   const user = auth.value;
   if (!isValidSiteId(siteId)) return { ok: false, code: 'invalid', message: 'Invalid siteId' };
+  if (!validateRef(ref)) return { ok: false, code: 'invalid', message: 'Invalid branch or ref' };
 
   // Check if siteId exists
   const existingData = await readSiteMetadata(user, siteId);
@@ -31,29 +34,9 @@ export async function uploadVersionFromGithub(
     return { ok: false, code: 'not_found', message: 'Site not found' };
   }
 
-  const githubUrl = `https://github.com/${repo}/archive/refs/heads/${ref}.zip`;
-
-  let zipData: Uint8Array;
-  try {
-    const abort = new AbortController();
-    const timeout = setTimeout(() => abort.abort(), 30_000);
-    const response = await fetch(githubUrl, { redirect: 'follow', signal: abort.signal });
-    clearTimeout(timeout);
-
-    if (response.status === 404) return { ok: false, code: 'not_found', message: 'Repository or branch not found' };
-    if (!response.ok) return { ok: false, code: 'upstream_failed', message: `GitHub error: ${response.status}` };
-
-    const rawBuffer = await response.arrayBuffer();
-    if (rawBuffer.byteLength > MAX_ZIP_BYTES) {
-      return { ok: false, code: 'invalid', message: `GitHub repo zip too large (max ${MAX_ZIP_BYTES} bytes)` };
-    }
-    zipData = new Uint8Array(rawBuffer);
-  } catch (err) {
-    if (err instanceof Error && err.name === 'AbortError') {
-      return { ok: false, code: 'upstream_failed', message: 'GitHub request timed out' };
-    }
-    return { ok: false, code: 'upstream_failed', message: err instanceof Error ? err.message : 'Failed to fetch from GitHub' };
-  }
+  const archive = await fetchGithubArchiveZip(repo, ref);
+  if (!archive.ok) return archive;
+  const zipData = archive.value;
 
   const data = existingData;
   const filtered = data.repoHistory.filter((h) => {

@@ -1,7 +1,9 @@
 import { readSiteMetadata } from '../../core/sites/read-site-metadata.ts';
 import { repoHistory as repoHistoryTable } from '../../db/repo-history.ts';
 import { session } from '../../db/session.ts';
-import { versionsDir, versionPath, siteDir, MAX_ZIP_BYTES, isValidSiteId } from '../../shared/paths.ts';
+import { versionsDir, versionPath, siteDir, isValidSiteId } from '../../shared/paths.ts';
+import { fetchGithubArchiveZip } from '../../shared/github-archive.ts';
+import { validateRef } from '../../shared/validate-ref.ts';
 import { DEFAULT_DATA } from '../../shared/site-data.ts';
 import { site } from '../../db/site.ts';
 import { syncVersions } from '../../core/sites/sync-versions.ts';
@@ -27,6 +29,7 @@ export async function createSiteFromGithub(
   if (!auth.ok) return auth;
   const user = auth.value;
   if (!isValidSiteId(siteId)) return { ok: false, code: 'invalid', message: 'Invalid siteId' };
+  if (!validateRef(ref)) return { ok: false, code: 'invalid', message: 'Invalid branch or ref' };
 
   // Check if siteId already exists
   const existingData = await readSiteMetadata(user, siteId);
@@ -43,29 +46,9 @@ export async function createSiteFromGithub(
     return { ok: false, code: 'already_exists', message: 'Subdomain already exists' };
   }
 
-  const githubUrl = `https://github.com/${repo}/archive/refs/heads/${ref}.zip`;
-
-  let zipData: Uint8Array;
-  try {
-    const abort = new AbortController();
-    const timeout = setTimeout(() => abort.abort(), 30_000);
-    const response = await fetch(githubUrl, { redirect: 'follow', signal: abort.signal });
-    clearTimeout(timeout);
-
-    if (response.status === 404) return { ok: false, code: 'not_found', message: 'Repository or branch not found' };
-    if (!response.ok) return { ok: false, code: 'upstream_failed', message: `GitHub error: ${response.status}` };
-
-    const rawBuffer = await response.arrayBuffer();
-    if (rawBuffer.byteLength > MAX_ZIP_BYTES) {
-      return { ok: false, code: 'invalid', message: `GitHub repo zip too large (max ${MAX_ZIP_BYTES} bytes)` };
-    }
-    zipData = new Uint8Array(rawBuffer);
-  } catch (err) {
-    if (err instanceof Error && err.name === 'AbortError') {
-      return { ok: false, code: 'upstream_failed', message: 'GitHub request timed out' };
-    }
-    return { ok: false, code: 'upstream_failed', message: err instanceof Error ? err.message : 'Failed to fetch from GitHub' };
-  }
+  const archive = await fetchGithubArchiveZip(repo, ref);
+  if (!archive.ok) return archive;
+  const zipData = archive.value;
 
   // siteId is the user-chosen name; subdomain defaults to {user}-{siteId}
 

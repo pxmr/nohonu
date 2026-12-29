@@ -7,7 +7,7 @@ import { uploadVersionFromGithub } from '../../../usecases/sites/upload-version-
 export async function fetchGithub(req: ExpressReq, res: ExpressRes): Promise<void> {
   const params = await extractGithubParams(req);
   if (!params) {
-    json(res, { error: 'Invalid repo format. Use owner/repo' }, 400);
+    json(res, { error: 'Invalid repo or branch. Use owner/repo and a valid branch' }, 400);
     return;
   }
 

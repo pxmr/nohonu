@@ -495,6 +495,13 @@ describe('github deploys', () => {
     if (result.ok) expect(result.value.index).toBe(2);
   });
 
+  it('rejects an invalid github ref before fetching', async () => {
+    const sessionId = await registerUser('paul');
+    const result = await sites.createSiteFromGithub(sessionId, 'ghsite', 'owner/repo', '../main');
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.code).toBe('invalid');
+  });
+
   it('returns not_found when uploading github version to a missing site', async () => {
     const sessionId = await registerUser('quinn');
     fetchMock.mockResolvedValue(new Response('Not Found', { status: 404 }));
